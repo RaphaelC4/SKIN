@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKIN — Put money where your mouth is</title>
+<meta name="description" content="A coin creator locks real money first. If they dump on you, that money pays you back — automatically. Demo build, not on mainnet yet.">
+<style>
+  :root{
+    --bg:#faf7f1;
+    --surface:#ffffff;
+    --ink:#17150f;
+    --muted:#6f6a5e;
+    --line:#e8e1d3;
+    --green:#0e7a4a;
+    --green-soft:#e3f2e9;
+    --red:#c4321f;
+    --red-soft:#fbe9e5;
+    --amber:#9a6a00;
+    --amber-soft:#fdf0d3;
+    --radius:20px;
+    --shadow:0 1px 2px rgba(23,21,15,.05),0 12px 32px -16px rgba(23,21,15,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  main{max-width:760px;margin:0 auto;padding:0 20px 72px}
+  section{margin-top:72px}
+  h2{font-size:clamp(26px,6vw,36px);letter-spacing:-.02em;line-height:1.15;font-weight:800}
+  .lede{color:var(--muted);font-size:17px;margin-top:10px;max-width:34em}
+  .small{font-size:13px;color:var(--muted)}
+  a{color:inherit}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:8px}
+
+  /* ---------- hero ---------- */
+  header{padding:28px 0 8px;text-align:center}
+  .status{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--amber-soft);color:var(--amber);
+    font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    padding:7px 14px;border-radius:999px;
+  }
+  .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+  h1{
+    font-size:clamp(64px,18vw,128px);
+    letter-spacing:-.04em;line-height:.95;font-weight:900;
+    margin-top:36px;
+  }
+  .tagline{font-size:clamp(24px,6.5vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:6px}
+  .one-line{font-size:clamp(17px,4.5vw,20px);color:var(--muted);max-width:30em;margin:22px auto 0}
+  .one-line strong{color:var(--ink)}
+  .hero-cta{
+    display:inline-block;margin-top:32px;background:var(--ink);color:#fff;
+    text-decoration:none;font-weight:700;font-size:16px;
+    padding:15px 30px;border-radius:999px;
+  }
+  .hero-note{margin-top:14px}
+
+  /* ---------- two buyers ---------- */
+  .table-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-top:28px}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  caption{text-align:left;padding:18px 20px 4px;font-weight:700;font-size:15px}
+  caption .small{display:block;font-weight:400;margin-top:2px}
+  th,td{padding:16px 20px;text-align:left;vertical-align:top}
+  thead th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+  tbody tr+tr{border-top:1px solid var(--line)}
+  td .big{font-size:26px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.2}
+  .plain .big{color:var(--red)}
+  .bonded .big{color:var(--green)}
+  .bonded{background:var(--green-soft)}
+
+  /* ---------- demo ---------- */
+  .demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 20px 20px;margin-top:28px}
+  .actors{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .actor{border:1px solid var(--line);border-radius:16px;padding:16px}
+  .actor .who{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .actor .name{font-size:19px;font-weight:800;margin-top:2px}
+  .badge{
+    display:inline-block;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.08em;
+    padding:5px 11px;border-radius:999px;background:var(--green-soft);color:var(--green);
+    transition:background .4s,color .4s,transform .4s;
+  }
+  .badge.rugged{background:var(--red);color:#fff;transform:rotate(-3deg) scale(1.06)}
+  .badge.neutral{background:#f0eadd;color:var(--muted)}
+  .actor .note{font-size:13.5px;color:var(--muted);margin-top:8px;min-height:2.6em}
+
+  .meters{margin-top:22px;display:grid;gap:16px}
+  .meter .row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+  .meter .label{font-weight:600}
+  .meter .value{font-weight:800;font-variant-numeric:tabular-nums}
+  .track{height:12px;border-radius:999px;background:#f0eadd;margin-top:6px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:999px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+  .fill.bond{background:var(--amber)}
+  .fill.coin{background:var(--ink)}
+  .fill.coin.crashed{background:var(--red)}
+  .fill.back{background:var(--green)}
+
+  .caption{margin-top:26px;min-height:96px}
+  .caption .step-kicker{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+  .caption h3{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-top:4px}
+  .caption p{color:var(--muted);font-size:16px;margin-top:4px;max-width:32em}
+  .caption-inner{animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .controls{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font-weight:700;font-size:15px;padding:12px 20px;border-radius:999px;min-height:48px;
+  }
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);flex:1}
+  .btn:disabled{opacity:.35;cursor:default}
+  .dots{display:flex;gap:8px;justify-content:center;margin-top:18px}
+  .dot{
+    width:34px;height:34px;border:none;background:none;position:relative;border-radius:50%;
+  }
+  .dot::after{
+    content:"";position:absolute;inset:12px;border-radius:50%;
+    background:var(--line);transition:background .3s,transform .3s;
+  }
+  .dot[aria-current="true"]::after{background:var(--ink);transform:scale(1.35)}
+  .step-count{text-align:center;margin-top:2px}
+
+  /* ---------- coverage ---------- */
+  .coverage{background:var(--ink);color:#fff;border-radius:var(--radius);padding:32px 24px;margin-top:28px}
+  .coverage .pct{font-size:clamp(56px,14vw,84px);font-weight:900;letter-spacing:-.03em;line-height:1}
+  .coverage p{font-size:18px;margin-top:12px;max-width:28em}
+  .coverage .small{color:#b9b3a4;margin-top:14px}
+  .cov-track{height:14px;border-radius:999px;background:#3a372e;margin-top:24px;overflow:hidden;display:flex}
+  .cov-bond{background:var(--green);width:50%}
+  .cov-labels{display:flex;justify-content:space-between;font-size:13px;color:#b9b3a4;margin-top:8px}
+
+  /* ---------- stats ---------- */
+  .stat-grid{display:grid;gap:12px;margin-top:28px}
+  @media(min-width:600px){.stat-grid{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .stat .num{font-size:clamp(38px,10vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.05}
+  .stat .num.red{color:var(--red)}
+  .stat p{color:var(--muted);margin-top:8px;font-size:15.5px}
+  .stat p strong{color:var(--ink)}
+  .catfi{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .catfi h3{font-size:20px;font-weight:800}
+  .catfi ul{list-style:none;margin-top:14px;display:grid;gap:10px;font-size:16px}
+  .catfi li{display:flex;gap:10px}
+  .catfi li::before{content:"—";color:var(--red);font-weight:800}
+  .catfi .note{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+
+  /* ---------- limits / status ---------- */
+  .limits{list-style:none;margin-top:24px;display:grid;gap:0}
+  .limits li{padding:16px 2px;border-top:1px solid var(--line);font-size:16.5px}
+  .limits li:last-child{border-bottom:1px solid var(--line)}
+  .limits strong{display:block}
+  .limits span{color:var(--muted)}
+  footer{margin-top:72px;border-top:1px solid var(--line);padding-top:28px;text-align:center}
+  footer .tech{font-size:14px;color:var(--muted);max-width:36em;margin:0 auto}
+  footer .tech strong{color:var(--ink)}
+  .status-list{list-style:none;margin:20px auto 0;max-width:420px;text-align:left;display:grid;gap:8px;font-size:14.5px}
+  .status-list li{display:flex;gap:10px;align-items:baseline}
+  .tick{color:var(--green);font-weight:900}
+  .todo{color:var(--amber);font-weight:900}
+  .signoff{margin-top:32px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <span class="status">Demo · Not on mainnet yet</span>
+    <h1>SKIN</h1>
+    <p class="tagline">Put money where your mouth is.</p>
+    <p class="one-line">A coin creator locks <strong>real money</strong> first.
+      If they dump on you, that money <strong>pays you back — automatically.</strong></p>
+    <a class="hero-cta" href="#demo">Watch a rug get paid back</a>
+    <p class="small hero-note">60 seconds. No wallet needed.</p>
+  </header>
+
+  <section aria-labelledby="two-buyers">
+    <h2 id="two-buyers">Two buyers. One rug.</h2>
+    <p class="lede">Same coin, same dump. Only one buyer had a bond behind them.</p>
+    <div class="table-card">
+      <table>
+        <caption>What each buyer walks away with
+          <span class="small">Illustrative replay, based on the CATFI incident below — not a promise of returns.</span>
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Buyer</th>
+            <th scope="col">Put in</th>
+            <th scope="col">Gets back</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="plain">
+            <th scope="row">Plain launch</th>
+            <td>$1,000</td>
+            <td><span class="big">~$0</span><span class="small">Coin crashes ~99%. Court, maybe, years later.</span></td>
+          </tr>
+          <tr class="bonded">
+            <th scope="row">Bonded on SKIN<br><span class="small">50% coverage</span></th>
+            <td>$1,000</td>
+            <td><span class="big">$500 back</span><span class="small">Paid from the locked bond, in seconds. No court.</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="demo" aria-labelledby="demo-title">
+    <h2 id="demo-title">See it happen</h2>
+    <p class="lede">A creator launches, you buy, they dump. Watch who pays.</p>
+
+    <div class="demo" id="demoBox">
+      <div class="actors">
+        <div class="actor">
+          <p class="who">Creator</p>
+          <p class="name">“Trust me” coin</p>
+          <span class="badge neutral" id="badge">No history yet</span>
+          <p class="note" id="creatorNote">About to launch.</p>
+        </div>
+        <div class="actor">
+          <p class="who">You</p>
+          <p class="name">The buyer</p>
+          <span class="badge neutral" id="buyerBadge">Watching</span>
+          <p class="note" id="buyerNote">You have $1,000 ready.</p>
+        </div>
+      </div>
+
+      <div class="meters" aria-hidden="true">
+        <div class="meter">
+          <div class="row"><span class="label">Creator's bond, locked</span><span class="value" id="bondValue">$0</span></div>
+          <div class="track"><div class="fill bond" id="bondFill"></div></div>
+        </div>
+        <div class="meter">
+          <div class="row"><span class="label">Your coin's value</span><span class="value" id="coinValue">—</span></div>
+          <div class="track"><div class="fill coin" id="coinFill"></div></div>
+        </div>
+        <div class="meter">
+          <div class="row"><span class="label">Back in your pocket</span><span class="value" id="backValue">$0</span></div>
+          <div class="track"><div class="fill back" id="backFill"></div></div>
+        </div>
+      </div>
+
+      <div class="caption" aria-live="polite">
+        <div class="caption-inner" id="captionInner">
+          <p class="step-kicker" id="stepKicker">Step 1 of 5 · Launch</p>
+          <h3 id="stepTitle">Creator locks $500 first</h3>
+          <p id="stepText">Real money, locked in the vault, before anyone buys. The terms are signed and can't be quietly changed.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="backBtn" type="button">← Back</button>
+        <button class="btn primary" id="playBtn" type="button">Pause</button>
+        <button class="btn" id="nextBtn" type="button">Next →</button>
+      </div>
+      <div class="dots" id="dots" role="group" aria-label="Demo steps"></div>
+      <p class="small step-count" id="stepCount">Step 1 of 5</p>
+    </div>
+    <p class="small" style="margin-top:14px">Demo numbers, same as the table above. On-chain, the bond, the slash and the payout are handled by the SkinVault contract — not by us, and not by the creator.</p>
+  </section>
+
+  <section aria-labelledby="coverage-title">
+    <h2 id="coverage-title">Coverage, in plain English</h2>
+    <div class="coverage">
+      <p class="pct">50%</p>
+      <p><strong>The bond covers half your money; buys stop when coverage runs out.</strong></p>
+      <p class="small">A $500 bond can back at most $1,000 of buying. Want to sell more?
+        The creator must lock more bond first. The % is shown before you buy — it is never quietly less.</p>
+      <div class="cov-track" aria-hidden="true"><div class="cov-bond"></div></div>
+      <div class="cov-labels"><span>$500 bond locked</span><span>$1,000 max buying</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="why-title">
+    <h2 id="why-title">Why this exists</h2>
+    <p class="lede">Creators dump fast, then start again with a fresh wallet. Buyers wait years for a court.</p>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <p class="num red">84%</p>
+        <p>of creators who bought at launch <strong>sold everything within 10 minutes</strong>.
+          69% within one minute.</p>
+        <p class="small" style="margin-top:10px">599-coin sample, 6 Dec 2026.</p>
+      </div>
+      <div class="stat">
+        <p class="num">Seconds</p>
+        <p>is how long a bond payout takes. The CATFI court route took <strong>~22 months</strong>,
+          and the forfeiture was not a buyer refund.</p>
+      </div>
+    </div>
+
+    <div class="catfi">
+      <h3>CATFI — the real incident behind the replay</h3>
+      <ul>
+        <li>Creators sold <strong>54% of total supply</strong> at once.</li>
+        <li><strong>~200 counted investors</strong> lost <strong>~$673k</strong> in total.</li>
+        <li>Price fell ~99% in a day — after standard safety checks had passed.</li>
+        <li>The creator's <strong>4-year sentence was upheld on 18 Dec 2026</strong> (Seoul High Court).</li>
+      </ul>
+      <p class="small note">Honest note on the numbers: victim count is ~200 in the appellate ruling
+        vs 256 in the initial investigation — we use ~200. Won figures are primary
+        (~900M won ≈ $673k); dollar amounts are conversions from Dec 2026 reports.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits-title">
+    <h2 id="limits-title">Honest limits</h2>
+    <ul class="limits">
+      <li><strong>Half back is half back.</strong>
+        <span>50% coverage means 50%. It is only 100% if the bond is 1:1 with buying.</span></li>
+      <li><strong>Side wallets aren't locked.</strong>
+        <span>Coins a creator bought separately, elsewhere, are outside the vault. The locked allocation, the bond and the permanent history are the protection.</span></li>
+      <li><strong>A bond is not a good coin.</strong>
+        <span>It proves the creator has money at risk. It does not prove the coin will go up.</span></li>
+      <li><strong>History can't be reset.</strong>
+        <span>Terms are post-quantum-signed (ML-DSA-65). The record — RUGGED or SURVIVED — follows that identity, not the wallet. A fresh wallet changes nothing.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p class="tech"><strong>Built for X Layer × Pump.fun Post-Quantum Season.</strong>
+      Bond, capacity cap, slash and soulbound history live in one contract: SkinVault.</p>
+    <ul class="status-list">
+      <li><span class="tick">✓</span><span>Contract written and compiled; economics tests pass.</span></li>
+      <li><span class="tick">✓</span><span>Post-quantum signing verified locally (ML-DSA-65).</span></li>
+      <li><span class="tick">✓</span><span>Live precompile check passed on X Layer testnet — valid signature accepted, tampered rejected (mainnet checked read-only too).</span></li>
+      <li><span class="todo">→</span><span>Next: testnet launch loop (waiting on test OKB from the faucet), then mainnet with the founder present.</span></li>
+      <li><span class="todo">→</span><span>Not on mainnet yet — so no contract address or transaction hashes here. When they exist, they'll be listed.</span></li>
+    </ul>
+    <p class="signoff">SKIN — put money where your mouth is.</p>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var steps = [
+    {
+      kicker: "Launch",
+      title: "Creator locks $500 first",
+      text: "Real money, locked in the vault, before anyone buys. The terms are signed and can't be quietly changed.",
+      badge: "No history yet", badgeClass: "badge neutral",
+      creatorNote: "Bond locked. Allocation locked.",
+      buyerBadge: "Watching", buyerNote: "You have $1,000 ready.",
+      bond: 500, bondPct: 50, coin: "—", coinPct: 0, crashed: false,
+      back: 0, backPct: 0
+    },
+    {
+      kicker: "Buy",
+      title: "You put in $1,000",
+      text: "The bond covers half your money. Buys stop when coverage runs out — the creator can't sell past their own bond.",
+      badge: "Bonded · 50%", badgeClass: "badge",
+      creatorNote: "Selling, with skin in the game.",
+      buyerBadge: "In · $1,000", buyerNote: "$500 of it is bond-backed.",
+      bond: 500, bondPct: 50, coin: "$1,000", coinPct: 100, crashed: false,
+      back: 0, backPct: 0
+    },
+    {
+      kicker: "Creator dumps",
+      title: "They sell everything",
+      text: "The coin crashes ~99%, like CATFI. On a plain launch, your $1,000 is now ~$0 and the story ends there.",
+      badge: "Bonded · 50%", badgeClass: "badge",
+      creatorNote: "Dumped inside the lock window.",
+      buyerBadge: "Coin ≈ $0", buyerNote: "But the bond is still locked.",
+      bond: 500, bondPct: 50, coin: "~$0", coinPct: 2, crashed: true,
+      back: 0, backPct: 0
+    },
+    {
+      kicker: "Slash",
+      title: "Anyone can trigger the slash",
+      text: "The broken terms are visible on-chain. One call unlocks the bond to buyers. No court, no permission, no waiting.",
+      badge: "Terms broken", badgeClass: "badge rugged",
+      creatorNote: "Caught by their own signed terms.",
+      buyerBadge: "Slash triggered", buyerNote: "Bond is being paid out.",
+      bond: 500, bondPct: 50, coin: "~$0", coinPct: 2, crashed: true,
+      back: 0, backPct: 0
+    },
+    {
+      kicker: "Buyer paid",
+      title: "$500 back, automatically",
+      text: "Half your money returns from the bond. And the creator's identity is marked RUGGED — permanently, whatever wallet they use next.",
+      badge: "RUGGED", badgeClass: "badge rugged",
+      creatorNote: "History follows them. No reset.",
+      buyerBadge: "Paid · $500 back", buyerNote: "In seconds, not 22 months.",
+      bond: 0, bondPct: 0, coin: "~$0", coinPct: 2, crashed: true,
+      back: 500, backPct: 50
+    }
+  ];
+
+  var idx = 0;
+  var playing = false;
+  var timer = null;
+  var STEP_MS = 3400;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var els = {
+    box: document.getElementById("demoBox"),
+    badge: document.getElementById("badge"),
+    creatorNote: document.getElementById("creatorNote"),
+    buyerBadge: document.getElementById("buyerBadge"),
+    buyerNote: document.getElementById("buyerNote"),
+    bondValue: document.getElementById("bondValue"),
+    bondFill: document.getElementById("bondFill"),
+    coinValue: document.getElementById("coinValue"),
+    coinFill: document.getElementById("coinFill"),
+    backValue: document.getElementById("backValue"),
+    backFill: document.getElementById("backFill"),
+    captionInner: document.getElementById("captionInner"),
+    stepKicker: document.getElementById("stepKicker"),
+    stepTitle: document.getElementById("stepTitle"),
+    stepText: document.getElementById("stepText"),
+    backBtn: document.getElementById("backBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    playBtn: document.getElementById("playBtn"),
+    dots: document.getElementById("dots"),
+    stepCount: document.getElementById("stepCount")
+  };
+
+  var dotBtns = steps.map(function(step, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dot";
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + step.kicker);
+    b.addEventListener("click", function(){ pause(); go(i); });
+    els.dots.appendChild(b);
+    return b;
+  });
+
+  function money(n){ return "$" + n.toLocaleString("en-US"); }
+
+  function render(){
+    var s = steps[idx];
+    els.badge.textContent = s.badge;
+    els.badge.className = s.badgeClass;
+    els.creatorNote.textContent = s.creatorNote;
+    els.buyerBadge.textContent = s.buyerBadge;
+    els.buyerBadge.className = idx === steps.length - 1 ? "badge" : "badge neutral";
+    els.buyerNote.textContent = s.buyerNote;
+
+    els.bondValue.textContent = money(s.bond);
+    els.bondFill.style.width = s.bondPct + "%";
+    els.coinValue.textContent = s.coin;
+    els.coinFill.style.width = s.coinPct + "%";
+    els.coinFill.className = "fill coin" + (s.crashed ? " crashed" : "");
+    els.backValue.textContent = money(s.back);
+    els.backFill.style.width = s.backPct + "%";
+
+    els.stepKicker.textContent = "Step " + (idx + 1) + " of " + steps.length + " · " + s.kicker;
+    els.stepTitle.textContent = s.title;
+    els.stepText.textContent = s.text;
+    els.stepCount.textContent = "Step " + (idx + 1) + " of " + steps.length;
+
+    // restart the caption fade
+    els.captionInner.classList.remove("caption-inner");
+    void els.captionInner.offsetWidth;
+    els.captionInner.classList.add("caption-inner");
+
+    dotBtns.forEach(function(b, i){
+      if (i === idx) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+
+    els.backBtn.disabled = idx === 0;
+    els.nextBtn.disabled = idx === steps.length - 1;
+    updatePlayLabel();
+  }
+
+  function updatePlayLabel(){
+    if (playing) els.playBtn.textContent = "Pause";
+    else if (idx === steps.length - 1) els.playBtn.textContent = "↺ Replay";
+    else els.playBtn.textContent = "▶ Play";
+  }
+
+  function go(i){
+    idx = Math.max(0, Math.min(steps.length - 1, i));
+    render();
+  }
+
+  function tick(){
+    if (document.hidden) return;
+    var r = els.box.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return; // off-screen: hold
+    if (idx >= steps.length - 1){ pause(); return; }
+    go(idx + 1);
+    if (idx >= steps.length - 1) pause();
+  }
+
+  function play(){
+    if (idx >= steps.length - 1) go(0);
+    playing = true;
+    clearInterval(timer);
+    timer = setInterval(tick, STEP_MS);
+    updatePlayLabel();
+  }
+
+  function pause(){
+    playing = false;
+    clearInterval(timer);
+    timer = null;
+    updatePlayLabel();
+  }
+
+  els.nextBtn.addEventListener("click", function(){ pause(); go(idx + 1); });
+  els.backBtn.addEventListener("click", function(){ pause(); go(idx - 1); });
+  els.playBtn.addEventListener("click", function(){
+    if (playing) pause(); else play();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && playing) pause();
+  });
+
+  render();
+  if (!reduced) play(); else pause();
+})();
+</script>
+</body>
+</html>
