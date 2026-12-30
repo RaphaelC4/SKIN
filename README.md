@@ -75,11 +75,14 @@ sig 3309, packed precompile input 5293 bytes. Evidence in
 - **Creator Passport PASS (2026-12-30).** Same PQ identity launched a
   second coin on the same vault, did not dump, survived the window:
   historyOf = 2 launches, 1 rugged, 1 survived. UI passport section reads
-  history/outcomes live from testnet RPC with verified fallback. Price via
-  CoinMarketCap DEX keyless API attempted with honest "not listed yet"
-  fallback (keyless rate limit hit from our IP; slug unverified; testnet
-  token has no market price). Production price path: OKX DEX Market API
-  server-side (key+secret+passphrase never in public UI). Evidence:
-  `evidence/passport.md`; rerun `node scripts/passport-loop.mjs`.
+  history/outcomes live from testnet RPC with verified fallback. Price:
+  BOTH sources — OKX DEX Market API primary (serverless `api/price.js`,
+  HMAC-signed, keys from hosting env only), CoinMarketCap DEX fallback
+  (free key optional, keyless otherwise), source labelled in UI, honest
+  "not listed yet" when neither has a price. Enable OKX: create a free
+  OKX Developer Portal API key, set OKX_API_KEY / OKX_SECRET_KEY /
+  OKX_PASSPHRASE (and optional CMC_API_KEY) as hosting env vars — see
+  `.env.example`. Evidence: `evidence/passport.md`; rerun
+  `node scripts/passport-loop.mjs`.
 - CATFI verification note: `evidence/catfi-verified.md` (~200 counted
   investors appellate vs 256 initial; won figures primary).

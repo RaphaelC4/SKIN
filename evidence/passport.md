@@ -34,8 +34,15 @@ Updated: 2026-12-30T19:59:47.361Z
   the X Layer platform slug could NOT be verified here; UI falls back to
   "Price: not listed / unavailable yet — record above is on-chain."
   Testnet token has no market price regardless. No price is ever faked.
-- Production path: OKX DEX Market API (web3.okx.com/api/v6/dex/market/price,
-  chainIndex 196 for X Layer mainnet) requires API key+secret+passphrase,
-  so it must run server-side; secrets are never embedded in the public UI.
-  Pump.fun data covers Solana launches, not X Layer tokens, so it is not a
-  price source for SKIN coins; CMC/OKX are the ecosystem-aligned sources.
+- BOTH sources implemented (user decision 2026-12-30, OKX primary for
+  ecosystem alignment, CMC fallback): serverless `api/price.js`
+  (GET ?address=&chain=196) tries OKX DEX Market API
+  (web3.okx.com/api/v6/dex/market/price, chainIndex 196, HMAC-SHA256
+  signed with env OKX_API_KEY/OKX_SECRET_KEY/OKX_PASSPHRASE), then
+  CoinMarketCap DEX API (CMC_API_KEY header if set, else keyless
+  public-api). Returns {priceUsd, source, note}; UI tries /api/price,
+  then direct CMC keyless, else honest unavailable text; source labelled
+  "via OKX" / "via CoinMarketCap". No secrets in repo (.env.example names
+  only). To enable OKX live: create free OKX Developer Portal API key and
+  set the three env vars on the hosting project; optional free CMC key
+  raises CMC limits. Pump.fun covers Solana, not X Layer tokens.

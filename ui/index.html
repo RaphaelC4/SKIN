@@ -301,7 +301,7 @@
           <div><dt>Bought</dt><dd>0.02 OKB</dd></div>
           <div><dt>Buyers repaid</dt><dd>0.01 OKB</dd></div>
         </dl>
-        <p class="small price" data-token="0xa1b636abcf54dca5008d1d8c732b692508eca48a">Price: checking CoinMarketCap…</p>
+        <p class="small price" data-token="0xa1b636abcf54dca5008d1d8c732b692508eca48a">Price: checking…</p>
       </div>
       <div class="launch">
         <div class="row"><span class="coin">Launch #2 · SKINT</span><span class="outcome survived" id="outcome2">SURVIVED</span></div>
@@ -311,9 +311,9 @@
           <div><dt>Bought</dt><dd>0.02 OKB</dd></div>
           <div><dt>Buyers repaid</dt><dd>— kept their coin</dd></div>
         </dl>
-        <p class="small price" data-token="0xa1b636abcf54dca5008d1d8c732b692508eca48a">Price: checking CoinMarketCap…</p>
+        <p class="small price" data-token="0xa1b636abcf54dca5008d1d8c732b692508eca48a">Price: checking…</p>
       </div>
-      <p class="small src" id="passportSrc">Record read live from SkinVault on X Layer testnet; verified fallback shown if the read fails. Price via CoinMarketCap DEX API when listed — testnet coins have no market price, so expect “not listed yet”. Production price path: OKX DEX Market API (server-side key).</p>
+      <p class="small src" id="passportSrc">Record read live from SkinVault on X Layer testnet; verified fallback shown if the read fails. Price via OKX DEX API first, CoinMarketCap fallback, source labelled — testnet coins have no market price, so expect “not listed yet”.</p>
     </div>
   </section>
 
@@ -603,18 +603,27 @@
       if(state===2){el.textContent="SURVIVED";el.className="outcome survived";}
     }).catch(function(){});
   });
-  // CoinMarketCap DEX keyless price. Never fake: any failure shows fallback.
+  // Price: OKX first (via /api/price), CoinMarketCap fallback. Never fake.
   document.querySelectorAll(".price").forEach(function(el){
     var addr=el.getAttribute("data-token");
-    fetch("https://pro-api.coinmarketcap.com/public-api/v1/dex/token/price?platform=xlayer&address="+addr)
+    var unavailable="Price: not listed / unavailable yet \u2014 record above is on-chain.";
+    function cmc(){
+      return fetch("https://pro-api.coinmarketcap.com/public-api/v1/dex/token/price?platform=xlayer&address="+addr)
+        .then(function(r){return r.json();})
+        .then(function(j){
+          var d=j&&j.data;
+          var price=d&&(d.price||d.price_usd||(d.quote&&d.quote.USD&&d.quote.USD.price));
+          el.textContent=price?("Price: $"+price+" (via CoinMarketCap)"):unavailable;
+        })
+        .catch(function(){el.textContent=unavailable;});
+    }
+    fetch("/api/price?address="+addr+"&chain=196")
       .then(function(r){return r.json();})
       .then(function(j){
-        var d=j&&j.data;
-        var price=d&&(d.price||d.price_usd||(d.quote&&d.quote.USD&&d.quote.USD.price));
-        el.textContent=price?("Price: $"+price+" (CoinMarketCap)")
-          :"Price: not listed / unavailable yet \u2014 record above is on-chain.";
+        if(j&&j.priceUsd){el.textContent="Price: $"+j.priceUsd+" (via "+j.source+")";}
+        else cmc();
       })
-      .catch(function(){el.textContent="Price: not listed / unavailable yet \u2014 record above is on-chain.";});
+      .catch(cmc);
   });
 })();
 </script>
