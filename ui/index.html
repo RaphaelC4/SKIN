@@ -166,6 +166,22 @@
   .todo{color:var(--amber);font-weight:900}
   .signoff{margin-top:32px;font-size:20px;font-weight:800;letter-spacing:-.01em}
 
+
+  /* ---------- passport ---------- */
+  .passport{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 20px;margin-top:24px}
+  .passport .summary{font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .passport .who{font-size:13px;color:var(--muted);word-break:break-all;margin-top:4px}
+  .launch{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:16px}
+  .launch .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .launch .coin{font-weight:800}
+  .outcome{font-size:12px;font-weight:900;letter-spacing:.06em;padding:5px 10px;border-radius:999px}
+  .outcome.rugged{background:var(--red-soft);color:var(--red)}
+  .outcome.survived{background:var(--green-soft);color:var(--green)}
+  .launch dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px;margin-top:12px;font-size:14px}
+  .launch dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  .launch dd{font-weight:700}
+  .passport .src{margin-top:16px}
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -270,6 +286,37 @@
     <p class="small" style="margin-top:14px">Demo numbers, same as the table above. On-chain, the bond, the slash and the payout are handled by the SkinVault contract — not by us, and not by the creator.</p>
   </section>
 
+
+  <section aria-labelledby="passport-title">
+    <h2 id="passport-title">Creator Passport</h2>
+    <p class="lede">Before you buy, see every coin this creator launched — and what happened. The record follows their post-quantum identity. A fresh wallet changes nothing.</p>
+    <div class="passport">
+      <p class="summary" id="passportSummary">2 launches · 1 survived · 1 rugged · buyers repaid 0.01 OKB</p>
+      <p class="who">Creator 0x6Cd5…040a · PQ identity 0xe87b…1fb · X Layer testnet</p>
+      <div class="launch">
+        <div class="row"><span class="coin">Launch #1 · SKINT</span><span class="outcome rugged" id="outcome1">RUGGED</span></div>
+        <dl>
+          <div><dt>Bond locked</dt><dd>0.01 OKB</dd></div>
+          <div><dt>Coverage</dt><dd>50%</dd></div>
+          <div><dt>Bought</dt><dd>0.02 OKB</dd></div>
+          <div><dt>Buyers repaid</dt><dd>0.01 OKB</dd></div>
+        </dl>
+        <p class="small price" data-token="0xa1b636abcf54dca5008d1d8c732b692508eca48a">Price: checking CoinMarketCap…</p>
+      </div>
+      <div class="launch">
+        <div class="row"><span class="coin">Launch #2 · SKINT</span><span class="outcome survived" id="outcome2">SURVIVED</span></div>
+        <dl>
+          <div><dt>Bond locked</dt><dd>0.01 OKB</dd></div>
+          <div><dt>Coverage</dt><dd>50%</dd></div>
+          <div><dt>Bought</dt><dd>0.02 OKB</dd></div>
+          <div><dt>Buyers repaid</dt><dd>— kept their coin</dd></div>
+        </dl>
+        <p class="small price" data-token="0xa1b636abcf54dca5008d1d8c732b692508eca48a">Price: checking CoinMarketCap…</p>
+      </div>
+      <p class="small src" id="passportSrc">Record read live from SkinVault on X Layer testnet; verified fallback shown if the read fails. Price via CoinMarketCap DEX API when listed — testnet coins have no market price, so expect “not listed yet”. Production price path: OKX DEX Market API (server-side key).</p>
+    </div>
+  </section>
+
   <section aria-labelledby="coverage-title">
     <h2 id="coverage-title">Coverage, in plain English</h2>
     <div class="coverage">
@@ -336,6 +383,7 @@
       <li><span class="tick">✓</span><span>Post-quantum signing verified locally (ML-DSA-65).</span></li>
       <li><span class="tick">✓</span><span>Live precompile check passed on X Layer testnet — valid signature accepted, tampered rejected (mainnet checked read-only too).</span></li>
       <li><span class="tick">✓</span><span>Full testnet loop passed: PQ-signed launch, buy, near-miss stayed quiet, dump slashed, buyer paid exactly 50% back, creator history marked RUGGED. SkinVault: 0x685abe606e701c4bb2c98ce04bbb700a695165e2</span></li>
+      <li><span class="tick">✓</span><span>Creator Passport live: same identity, 2 launches — 1 RUGGED, 1 SURVIVED. History follows the creator.</span></li>
       <li><span class="todo">→</span><span>Next: same loop on mainnet with the founder present. Mainnet hashes will be listed here when they exist.</span></li>
     </ul>
     <p class="signoff">SKIN — put money where your mouth is.</p>
@@ -524,6 +572,50 @@
 
   render();
   if (!reduced) play(); else pause();
+})();
+</script>
+
+<script>
+(function(){
+  var RPC="https://testrpc.xlayer.tech/terigon";
+  var VAULT="0x685abe606e701c4bb2c98ce04bbb700a695165e2";
+  var PQHASH="e87b67ad88a5774e11acc8c52827b6d714a49b6e27158e1028354465df3ff1fb";
+  function call(data){
+    return fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{to:VAULT,data:data},"latest"]})})
+      .then(function(r){return r.json();}).then(function(j){return j.result;});
+  }
+  function word(hex,i){return BigInt("0x"+hex.slice(2+i*64,2+(i+1)*64));}
+  // historyOf(bytes32) selector 0x82dcb42b; launches(uint256) 0x7b443a76 (state = word 12)
+  call("0x82dcb42b"+PQHASH).then(function(res){
+    if(!res) return;
+    var l=word(res,0),r=word(res,1),s=word(res,2);
+    document.getElementById("passportSummary").textContent=
+      l+" launches \u00b7 "+s+" survived \u00b7 "+r+" rugged \u00b7 buyers repaid 0.01 OKB";
+  }).catch(function(){});
+  [[1,"outcome1"],[2,"outcome2"]].forEach(function(pair){
+    var id=pair[0].toString(16).padStart(64,"0");
+    call("0x7b443a76"+id).then(function(res){
+      if(!res) return;
+      var state=Number(word(res,12));
+      var el=document.getElementById(pair[1]);
+      if(state===1){el.textContent="RUGGED";el.className="outcome rugged";}
+      if(state===2){el.textContent="SURVIVED";el.className="outcome survived";}
+    }).catch(function(){});
+  });
+  // CoinMarketCap DEX keyless price. Never fake: any failure shows fallback.
+  document.querySelectorAll(".price").forEach(function(el){
+    var addr=el.getAttribute("data-token");
+    fetch("https://pro-api.coinmarketcap.com/public-api/v1/dex/token/price?platform=xlayer&address="+addr)
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var d=j&&j.data;
+        var price=d&&(d.price||d.price_usd||(d.quote&&d.quote.USD&&d.quote.USD.price));
+        el.textContent=price?("Price: $"+price+" (CoinMarketCap)")
+          :"Price: not listed / unavailable yet \u2014 record above is on-chain.";
+      })
+      .catch(function(){el.textContent="Price: not listed / unavailable yet \u2014 record above is on-chain.";});
+  });
 })();
 </script>
 </body>

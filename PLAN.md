@@ -62,6 +62,7 @@ them to the next launch.
   finish testnet first, user back for mainnet) + OKB gas, live launch, slash.
 - [x] Day 5 (part): CATFI verification note evidence/catfi-verified.md +
   README judge path. Replay page can reuse UI table.
+- [x] Creator Passport: second surviving launch, history 2/1/1, UI live-read + CMC price attempt w/ honest fallback, OKX API documented as production path. Evidence: evidence/passport.md.
 - [ ] Day 6: 60s film: creator dumps, buyer gets paid, history marked.
 - [x] GitHub repo: github.com/RaphaelC4/SKIN, commits pushed 2026-12-30.
 - [ ] Day 7: submission, buffer. (No submission without user.)
