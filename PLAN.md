@@ -55,17 +55,16 @@ them to the next launch.
   Evidence: evidence/testnet-precompile.md.
 - [x] Day 3: Mobile UI — launch, buy, break, payout; two-buyer table.
   ui/index.html, self-contained, demo-labelled.
-- [ ] Testnet loop: script ready (scripts/testnet-loop.mjs), BLOCKED only
-  on faucet: human claims 0.2 test OKB to creator
-  0x6Cd5e07D7d67fa6C2dbdff60B1A13d2e20AE040a, then run script.
-  Evidence: evidence/testnet-loop.md.
+- [x] Testnet loop PASS 2026-12-30: SkinVault
+  0x685abe606e701c4bb2c98ce04bbb700a695165e2, PQ launch, buy, near-miss
+  quiet, dump, slash, claim 50%, RUGGED. Evidence: evidence/testnet-loop.md.
 - [ ] Day 4: Mainnet deploy — user present for this (standing instruction:
   finish testnet first, user back for mainnet) + OKB gas, live launch, slash.
 - [x] Day 5 (part): CATFI verification note evidence/catfi-verified.md +
   README judge path. Replay page can reuse UI table.
 - [ ] Day 6: 60s film: creator dumps, buyer gets paid, history marked.
-- [ ] Day 7: GitHub repo, submission, buffer. (No push/submission without
-  user.)
+- [x] GitHub repo: github.com/RaphaelC4/SKIN, commits pushed 2026-12-30.
+- [ ] Day 7: submission, buffer. (No submission without user.)
 
 Name SKIN is a working name pending user approval (human, not AI-sounding).
 Truth MVP stays parked in ~/workspace/xlayer-pq-launch-check/.

@@ -38,9 +38,8 @@ SURVIVED. History follows the PQ key, not the wallet. No reset.
 - Creator side-wallets bought separately are not locked; the registered
   wallet's balance drop is the observable break trigger.
 - A bond proves money at risk, not that a coin is good or will profit.
-- Not deployed yet. Live precompile verified testnet + mainnet read-only
-  (see below); testnet loop blocked only on faucet test OKB; mainnet loop
-  happens with the user present (their standing instruction).
+- Live on X Layer testnet (full loop PASS, see below); not on mainnet yet.
+  Mainnet loop happens with the user present (their standing instruction).
 
 ## Status 2026-12-30 (Day 1)
 SkinVault.sol written and compiled (solc 0.8.26, viaIR, 6242-byte bytecode).
@@ -66,14 +65,12 @@ sig 3309, packed precompile input 5293 bytes. Evidence in
 - **Mobile UI done:** `ui/index.html`, self-contained, demo states
   launch→buy→dump→slash→paid+RUGGED, two-buyer table, CATFI verified stats
   with discrepancy note, labelled demo/not-mainnet, no fake hashes.
-- **Testnet loop ready, BLOCKED on faucet funding only.** Throwaway wallets
-  created (keys in `.keys/`, gitignored); exact createLaunch signing path
-  dry-run verified against live testnet precompile. Official faucet
-  (web3.okx.com/xlayer/faucet, 0.2 test OKB/day) needs a human browser
-  claim — no captcha/account bypass attempted. Claim 0.2 test OKB to
-  creator `0x6Cd5e07D7d67fa6C2dbdff60B1A13d2e20AE040a`, then
-  `node scripts/testnet-loop.mjs` runs deploy→PQ launch→buy→near-miss
-  quiet→dump→slash→claim 50%→history RUGGED, recording all hashes in
-  `evidence/testnet-loop.md`.
+- **Testnet loop PASS (2026-12-30).** SkinVault `0x685abe606e701c4bb2c98ce04bbb700a695165e2`
+  deployed pqRequired=true on X Layer testnet; PQ-signed launch (bond
+  0.01 OKB, 50% coverage), buyer filled capacity 0.02, near-miss at floor
+  stayed quiet (slash reverted on-chain), dump beyond maxSell triggered
+  slash, buyer claimed exactly 0.01 OKB (50%), history launches=1
+  rugged=1. All hashes in `evidence/testnet-loop.md`; rerun
+  `node scripts/testnet-loop.mjs`.
 - CATFI verification note: `evidence/catfi-verified.md` (~200 counted
   investors appellate vs 256 initial; won figures primary).

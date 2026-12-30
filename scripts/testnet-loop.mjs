@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import solc from 'solc';
 import {
   createPublicClient, createWalletClient, http, defineChain, parseEther,
-  formatEther, keccak256, encodeAbiParameters, encodeFunctionData, toHex,
+  formatEther, keccak256, encodeAbiParameters, encodeFunctionData, toHex, decodeEventLog,
 } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
@@ -109,8 +109,12 @@ async function main() {
     const hash = await creatorWallet.sendTransaction({ to: buyer.address, value: BUYER_NEED });
     const rc = await pub.waitForTransactionReceipt({ hash });
     log(`- Creator -> buyer top-up ${formatEther(BUYER_NEED)} OKB: tx ${hash} block ${rc.blockNumber} status ${rc.status} ${now()}`);
-    cBal = await pub.getBalance({ address: creator.address });
-    bBal = await pub.getBalance({ address: buyer.address });
+    for (let i = 0; i < 30; i++) {
+      cBal = await pub.getBalance({ address: creator.address });
+      bBal = await pub.getBalance({ address: buyer.address });
+      if (bBal >= BUYER_NEED) break;
+      await new Promise((res) => setTimeout(res, 3000));
+    }
     log(`- Balances after top-up: creator ${formatEther(cBal)}, buyer ${formatEther(bBal)} test OKB`);
   }
 
@@ -195,7 +199,11 @@ async function main() {
       coverageBps: COVERAGE_BPS, maxSellBps: MAX_SELL_BPS, lockUntil,
       pqPublicKey: toHex(pqPk), pqSignature: toHex(sig),
     }], BOND));
-  const launchId = await pub.readContract({ address: vault, abi: vaultArt.abi, functionName: 'launchCount' });
+  let launchId = 0n;
+  for (let i = 0; i < 30 && launchId === 0n; i++) {
+    launchId = await pub.readContract({ address: vault, abi: vaultArt.abi, functionName: 'launchCount' });
+    if (launchId === 0n) await new Promise((res) => setTimeout(res, 3000));
+  }
   const sideBal = await pub.readContract({ address: token, abi: tokenArt.abi, functionName: 'balanceOf', args: [creator.address] });
   log(`- Launch id ${launchId}; creator side balance ${formatEther(sideBal)} SKINT (expect ${formatEther(SIDE_START)}); floor ${formatEther(FLOOR)}`);
 
@@ -217,7 +225,12 @@ async function main() {
   log('\n## Break: dump beyond maxSell');
   await send(`creator side transfer extra ${formatEther(DUMP_TRANSFER)} SKINT (below floor)`, creatorWallet, () =>
     write(creatorWallet, token, tokenArt.abi, 'transfer', [DEAD, DUMP_TRANSFER]));
-  broken = await pub.readContract({ address: vault, abi: vaultArt.abi, functionName: 'termsBroken', args: [launchId] });
+  // Testnet RPC reads can lag receipts by a few blocks; poll up to 90s.
+  for (let i = 0; i < 30; i++) {
+    broken = await pub.readContract({ address: vault, abi: vaultArt.abi, functionName: 'termsBroken', args: [launchId] });
+    if (broken === true) break;
+    await new Promise((res) => setTimeout(res, 3000));
+  }
   log(`- termsBroken after dump: ${broken} (expect true)`);
   if (broken !== true) throw new Error('termsBroken should be true after dump');
 
@@ -227,9 +240,16 @@ async function main() {
   r = await send('buyer claim', buyerWallet, () =>
     write(buyerWallet, vault, vaultArt.abi, 'claim', [launchId]));
   const after = await pub.getBalance({ address: buyer.address });
-  const payout = after - before + r.gasCost;
+  // Exact payout from the Claimed event (balance reads can lag on testnet RPC).
+  let payout = 0n;
+  for (const lg of r.rc.logs) {
+    try {
+      const ev = decodeEventLog({ abi: vaultArt.abi, data: lg.data, topics: lg.topics });
+      if (ev.eventName === 'Claimed') payout = ev.args.payout;
+    } catch {}
+  }
   log(`- Buyer balance before claim ${formatEther(before)}, after ${formatEther(after)}, claim gas ${formatEther(r.gasCost)} OKB`);
-  log(`- Payout (delta + gas): ${formatEther(payout)} OKB; expected ${formatEther(EXPECTED_PAYOUT)} = ${COVERAGE_BPS / 100}% of ${formatEther(BUY)} contribution; match: ${payout === EXPECTED_PAYOUT}`);
+  log(`- Payout (Claimed event): ${formatEther(payout)} OKB; expected ${formatEther(EXPECTED_PAYOUT)} = ${COVERAGE_BPS / 100}% of ${formatEther(BUY)} contribution; match: ${payout === EXPECTED_PAYOUT}`);
 
   const hist = await pub.readContract({ address: vault, abi: vaultArt.abi, functionName: 'historyOf', args: [pqKeyHash] });
   log(`- historyOf(pqKeyHash): launches=${hist[0]} rugged=${hist[1]} survived=${hist[2]} (expect 1/1/0)`);
