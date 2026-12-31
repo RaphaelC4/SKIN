@@ -1,7 +1,7 @@
 # SKIN — Put money where your mouth is
 
 Decision 2026-12-30: user rejected Truth (clone checker) as weak/crowded and
-asked for ELSEWHERE-standard builds: one sharp problem, one real incident,
+asked for a higher-standard build: one sharp problem, one real incident,
 money kept vs money lost, live on mainnet, judge verifies in 90 seconds.
 
 ## Problem
@@ -34,7 +34,7 @@ them to the next launch.
    starts from zero trust — blank passport, trust earned again (honest
    claim; badge is soulbound, identity can be abandoned but not carried).
 
-## ELSEWHERE-style proof
+## Proof standard
 - Replay table (CATFI): plain buyer $1,000 -> ~$0. Bonded buyer at 50%
   coverage -> $500 back automatically, before any court, in seconds.
 - Live mainnet loop: launch bonded coin -> buyer in -> creator breaks ->
