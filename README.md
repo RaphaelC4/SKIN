@@ -61,6 +61,51 @@ Creators pay a small fee / % of bond for a bonded launch; buyers go where
 protection exists. Every launch brings its own buyers — growth rides on
 creators, not on begging users one by one.
 
+## Users & Agents
+Two doors, same bond: people use the launch page, agents read the
+contract. Both see the same money at risk.
+
+### Real users
+**Creator:** connect OKX Wallet on X Layer, create the coin, choose bond
+size + coverage % + lock window. A post-quantum identity is generated
+in-browser and the creator ML-DSA-65-signs the launch terms — "you
+signed it, you cannot deny it." Bond + allocation lock in SkinVault and
+the launch goes live with a Creator Passport page. Survive the window:
+bond returns, identity marked SURVIVED. Dump beyond the signed floor:
+bond pays buyers pro-rata, identity marked RUGGED.
+
+**Buyer:** open the launch page and check the Passport first — past
+launches, survived/rugged, bond size, coverage %. Buy through SKIN;
+buys are capacity-capped (capacity = bond / coverage%) so the stated
+coverage is backed by real bond money, not a promise. If the creator
+dumps, anyone can call `slash()` and each buyer claims their % back
+automatically. No court, no begging in a group chat.
+
+### AI agents
+SKIN is one contract with clean reads, so agents can use it natively:
+- **Trading agent:** before buying any launch, reads `historyOf(creator)`
+  + bond + coverage. Example rule: only buy if coverage >= 50% and the
+  passport shows a survived launch. Blank passport = zero trust — skip
+  it, or size small.
+- **Watchdog agent:** monitors the creator's registered wallet balance
+  against the signed floor (`termsBroken`) and calls the permissionless
+  `slash()` the moment terms break, protecting buyers fast.
+- **Creator agent:** launches bonded coins programmatically
+  (`createLaunch`), tops up the bond (`topUpBond`) as demand grows, and
+  manages lock windows.
+- **Research agent:** ranks creators from Passport history plus
+  OKX/CoinMarketCap display prices, and warns users about blank or
+  rugged passports. Prices stay display-only; no agent action depends
+  on a price oracle.
+
+The contract already exposes the reads agents need: `historyOf`,
+`launches`, `termsBroken`, `capacityLeft`.
+
+**Honest status:** the full loop is proven on X Layer testnet via
+scripts (see Judge evidence above). The wallet-connect creator/buyer
+flow and an agent SDK/API wrapper with agent-readable launch data
+(JSON) are the next build layer, after the mainnet loop.
+
 ## Judge path (90 seconds, once deployed)
 1. Open the site, press "Rug it": launch -> buy -> creator dumps -> slash
    -> buyer paid, badge marked RUGGED. Hashes listed.

@@ -220,6 +220,21 @@ h1{font-size:clamp(84px,24vw,168px);letter-spacing:-.05em;line-height:.9;font-we
 .nft .price{margin-top:16px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
 .passport .src{margin-top:18px}
 
+
+/* users & agents */
+.ua-grid{display:grid;gap:14px;margin-top:28px}
+@media(min-width:700px){.ua-grid{grid-template-columns:1fr 1fr}.ua-card.agents{grid-column:1/-1}}
+.ua-card{padding:26px 22px;position:relative;overflow:hidden}
+.ua-card.creator{background:linear-gradient(160deg,#FFE9E0,#FFFDF6);border-color:#FFBFA8}
+.ua-card.buyer{background:linear-gradient(160deg,#DFF5E8,#FFFDF6);border-color:#9ADBB8}
+.ua-card.agents{background:linear-gradient(160deg,#E7DEFC,#FFFDF6);border-color:#C3AEEF}
+.ua-card h3{font-size:22px;font-weight:900;letter-spacing:-.015em;margin-top:14px}
+.ua-card ol,.ua-card ul{margin:14px 0 0 20px;color:var(--muted);font-size:15.5px;display:grid;gap:8px}
+.ua-card li strong{color:var(--ink)}
+.ua-card .mono{font-size:.92em;color:var(--ink)}
+.ua-status{margin-top:14px;padding:18px 22px;font-size:15px;color:var(--muted);background:linear-gradient(160deg,var(--butter-soft),#FFFDF6);border-color:#F0CD6B}
+.ua-status strong{color:var(--ink)}
+
 /* proof */
 .proof{margin-top:28px;padding:8px 22px;background:linear-gradient(165deg,var(--sky-soft),#FFFDF6);border-color:#9CCBF0}
 .proof ul{list-style:none}
@@ -269,6 +284,7 @@ footer .tech strong{color:var(--ink)}
     <a class="link" href="#how">How it works</a>
     <a class="link" href="#demo">Demo</a>
     <a class="link" href="#passport">Passport</a>
+    <a class="link" href="#users-agents">Users &amp; Agents</a>
     <a class="link" href="#proof">Proof</a>
     <a class="link" href="#limits">Limits</a>
     <a class="cta" href="#demo">Watch ↓</a>
@@ -459,8 +475,47 @@ footer .tech strong{color:var(--ink)}
     </div>
   </section>
 
+  <section id="users-agents" aria-labelledby="users-agents-title">
+    <p class="kicker">5 · Users &amp; Agents</p>
+    <h2 id="users-agents-title">Two doors.<br>Same <span class="hl">bond.</span></h2>
+    <p class="lede">People use the launch page. Agents read the contract. Both see the same money at risk.</p>
+    <div class="ua-grid">
+      <article class="card ua-card creator">
+        <span class="sticker" style="background:#FFD9CE;color:#A83A28;border:2px dashed #FF9D85">Creator</span>
+        <h3>Launch with skin in</h3>
+        <ol>
+          <li>Connect <strong>OKX Wallet</strong>, create the coin.</li>
+          <li>Choose <strong>bond + coverage + lock</strong> window.</li>
+          <li>Post-quantum identity is made in-browser; <strong>sign the terms</strong>.</li>
+          <li>Bond + allocation lock. Survive: <strong>bond back, SURVIVED</strong>. Dump: <strong>buyers paid, RUGGED</strong>.</li>
+        </ol>
+      </article>
+      <article class="card ua-card buyer">
+        <span class="sticker" style="background:var(--mint);color:var(--green);border:2px dashed #7CCCA6">Buyer</span>
+        <h3>Check first, then buy</h3>
+        <ol>
+          <li>Open the <strong>Passport</strong>: history, bond, coverage.</li>
+          <li>Buy through SKIN — <strong>capacity-capped</strong>, so coverage is real.</li>
+          <li>Creator dumps? <strong>Anyone slashes.</strong></li>
+          <li>Claim your <strong>% back automatically</strong>. No court.</li>
+        </ol>
+      </article>
+      <article class="card ua-card agents">
+        <span class="sticker" style="background:var(--lilac-soft);color:#5B4396;border:2px dashed var(--lilac)">AI agents</span>
+        <h3>Agents can use SKIN too</h3>
+        <ul>
+          <li><strong>Trading agent</strong> checks <span class="mono">historyOf</span> + bond + coverage before buying. Blank passport = zero trust: skip, or size small.</li>
+          <li><strong>Watchdog agent</strong> watches the creator balance vs the signed floor, then calls permissionless <span class="mono">slash()</span> instantly.</li>
+          <li><strong>Creator agent</strong> launches bonded coins and tops up the bond as demand grows.</li>
+          <li><strong>Research agent</strong> ranks creators from Passport history + OKX / CoinMarketCap display prices.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="card ua-status"><strong>Honest status:</strong> the loop is proven on testnet via scripts. Wallet-connect flow + agent SDK/API wrapper are the next layer, after mainnet. The contract already exposes the reads agents need: <span class="mono">historyOf</span>, <span class="mono">launches</span>, <span class="mono">termsBroken</span>, <span class="mono">capacityLeft</span>.</p>
+  </section>
+
   <section id="proof" aria-labelledby="proof-title">
-    <p class="kicker">5 · Proof</p>
+    <p class="kicker">6 · Proof</p>
     <h2 id="proof-title">Check it in<br><span class="hl">90 seconds</span></h2>
     <p class="lede">Full loop already run on X Layer testnet. Mainnet next, with the founder present.</p>
     <div class="card proof">
@@ -477,7 +532,7 @@ footer .tech strong{color:var(--ink)}
   </section>
 
   <section id="limits" aria-labelledby="limits-title">
-    <p class="kicker">6 · Honest limits</p>
+    <p class="kicker">7 · Honest limits</p>
     <h2 id="limits-title">What it<br><span class="hl">can't</span> do</h2>
     <ul class="limits">
       <li class="card"><strong>Half back is half back.</strong>
