@@ -256,7 +256,7 @@ header+section{border-top:none;padding-top:0}
     <div class="hero-stats">
       <div><b>50%</b><span>money backed</span></div>
       <div><b>84%</b><span>creators dump fast</span></div>
-      <div><b>0</b><span>history resets</span></div>
+      <div><b>0</b><span>trust for new identities</span></div>
     </div>
   </header>
 
@@ -332,7 +332,7 @@ header+section{border-top:none;padding-top:0}
 
   <section aria-labelledby="passport-title">
     <h2 id="passport-title">Creator <span class="hl">Passport</span></h2>
-    <p class="lede">Every coin this creator launched — and what happened. The record follows their post-quantum identity. A fresh wallet changes nothing.</p>
+    <p class="lede">Every coin this creator launched — and what happened. The record follows their post-quantum identity. A new identity starts from zero trust — blank passport, earned again.</p>
     <div class="card passport">
       <p class="summary" id="passportSummary">2 launches · 1 survived · 1 rugged · buyers repaid 0.01 OKB</p>
       <p class="who">CREATOR 0x6Cd5…040a · PQ ID 0xe87b…1fb · X LAYER TESTNET</p>
@@ -364,7 +364,7 @@ header+section{border-top:none;padding-top:0}
           <p class="price" data-token="0xa1b636abcf54dca5008d1d8c732b692508eca48a">Price: checking…</p>
         </article>
       </div>
-      <p class="small src" id="passportSrc">Record read live from SkinVault on X Layer testnet; verified fallback shown if the read fails. Price via OKX DEX API first, CoinMarketCap fallback, source labelled — testnet coins have no market price, so expect “not listed yet”.</p>
+      <p class="small src" id="passportSrc">Record read live from SkinVault on X Layer testnet; verified fallback shown if the read fails. Prices (OKX first, CoinMarketCap fallback) are display only — the slash trigger reads the creator wallet balance on-chain, no price oracle. Testnet coins have no market price, so expect “not listed yet”.</p>
     </div>
   </section>
 
@@ -373,7 +373,7 @@ header+section{border-top:none;padding-top:0}
     <div class="card coverage">
       <p class="pct">50%</p>
       <p><strong>The bond covers half your money. Buys stop when coverage runs out.</strong></p>
-      <p class="small">A $500 bond backs at most $1,000 of buying. Sell more? Lock more bond first. The % is shown before you buy — never quietly less.</p>
+      <p class="small">Capacity = bond ÷ coverage: a $500 bond at 50% backs at most $1,000 of buying. Payout = bond × your share of buys. Coverage is % of money paid in — if the coin 10x then rugs, you still get 50% of your original buy back, not 50% of peak.</p>
       <div class="cov-track" aria-hidden="true"><div class="cov-bond"></div></div>
       <div class="cov-labels"><span>$500 BOND LOCKED</span><span>$1,000 MAX BUYING</span></div>
     </div>
@@ -412,11 +412,13 @@ header+section{border-top:none;padding-top:0}
       <li class="card"><strong>Half back is half back.</strong>
         <span>50% coverage means 50%. Only 100% if the bond is 1:1 with buying.</span></li>
       <li class="card"><strong>Side wallets aren't locked.</strong>
-        <span>Coins bought separately, elsewhere, sit outside the vault. The locked allocation, bond and permanent history are the protection.</span></li>
+        <span>Allocation + sale supply are locked in the vault. Coins in separate wallets outside SKIN aren't locked and can be sold on a DEX — that's the stated limit we're closing by locking all creator allocation.</span></li>
       <li class="card"><strong>A bond is not a good coin.</strong>
         <span>It proves money at risk. It does not prove the coin will go up.</span></li>
-      <li class="card"><strong>History can't be reset.</strong>
-        <span>Terms are post-quantum-signed (ML-DSA-65). RUGGED or SURVIVED follows that identity, not the wallet.</span></li>
+      <li class="card"><strong>New identity = zero trust.</strong>
+        <span>Terms are post-quantum-signed (ML-DSA-65), badge soulbound. Abandon the identity and the record stays behind — but so does all trust. A blank passport is visible for what it is.</span></li>
+      <li class="card"><strong>Prices are display only.</strong>
+        <span>OKX / CoinMarketCap prices never trigger anything. Slash reads the creator's wallet balance vs their signed floor, on-chain.</span></li>
     </ul>
   </section>
 
@@ -447,7 +449,7 @@ header+section{border-top:none;padding-top:0}
     {kicker:"Buy",title:"You put in $1,000",text:"The bond covers half your money. Buys stop when coverage runs out — the creator can't sell past their own bond.",badge:"Bonded · 50%",badgeClass:"badge",creatorNote:"Selling, with skin in the game.",buyerBadge:"In · $1,000",buyerNote:"$500 of it is bond-backed.",bond:500,bondPct:50,coin:"$1,000",coinPct:100,crashed:false,back:0,backPct:0},
     {kicker:"Creator dumps",title:"They sell everything",text:"The coin crashes ~99%, like CATFI. On a plain launch, your $1,000 is now ~$0 and the story ends there.",badge:"Bonded · 50%",badgeClass:"badge",creatorNote:"Dumped inside the lock window.",buyerBadge:"Coin ≈ $0",buyerNote:"But the bond is still locked.",bond:500,bondPct:50,coin:"~$0",coinPct:2,crashed:true,back:0,backPct:0},
     {kicker:"Slash",title:"Anyone can trigger the slash",text:"The broken terms are visible on-chain. One call unlocks the bond to buyers. No court, no permission, no waiting.",badge:"Terms broken",badgeClass:"badge rugged",creatorNote:"Caught by their own signed terms.",buyerBadge:"Slash triggered",buyerNote:"Bond is being paid out.",bond:500,bondPct:50,coin:"~$0",coinPct:2,crashed:true,back:0,backPct:0},
-    {kicker:"Buyer paid",title:"$500 back, automatically",text:"Half your money returns from the bond. And the creator's identity is marked RUGGED — permanently, whatever wallet they use next.",badge:"RUGGED",badgeClass:"badge rugged",creatorNote:"History follows them. No reset.",buyerBadge:"Paid · $500 back",buyerNote:"In seconds, not 22 months.",bond:0,bondPct:0,coin:"~$0",coinPct:2,crashed:true,back:500,backPct:50}
+    {kicker:"Buyer paid",title:"$500 back, automatically",text:"Half your money returns from the bond. And that identity is marked RUGGED. A fresh identity starts from zero trust.",badge:"RUGGED",badgeClass:"badge rugged",creatorNote:"Record stays. New identity, zero trust.",buyerBadge:"Paid · $500 back",buyerNote:"In seconds, not 22 months.",bond:0,bondPct:0,coin:"~$0",coinPct:2,crashed:true,back:500,backPct:50}
   ];
   var idx=0,playing=false,timer=null,STEP_MS=3400;
   var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;

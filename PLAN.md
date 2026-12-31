@@ -30,7 +30,9 @@ them to the next launch.
    terms inside window. Anyone can trigger slash: bond distributed pro-rata
    to buyers automatically, creator SBT marked RUGGED permanently.
 5. Survive window = bond + vested allocation returned, SBT marked SURVIVED.
-   Next launch shows the same PQ identity's full history. No reset.
+   Next launch shows the same PQ identity's full history. A new identity
+   starts from zero trust — blank passport, trust earned again (honest
+   claim; badge is soulbound, identity can be abandoned but not carried).
 
 ## ELSEWHERE-style proof
 - Replay table (CATFI): plain buyer $1,000 -> ~$0. Bonded buyer at 50%
